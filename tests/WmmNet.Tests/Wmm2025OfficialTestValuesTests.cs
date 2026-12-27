@@ -1,5 +1,9 @@
 namespace WmmNet.Tests;
 
+// CA1812 억제: MSTest는 리플렉션으로 테스트 클래스를 인스턴스화하므로
+// '인스턴스화되지 않은 내부 클래스' 경고는 정적 분석 오탐지이다.
+#pragma warning disable CA1812
+
 /// <summary>
 /// NCEI NOAA 공식 WMM2025 테스트 값(https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf)
 /// 기반 검증 스위트.
@@ -11,7 +15,7 @@ namespace WmmNet.Tests;
 /// 아래 테스트 상수에 명시한다.
 /// </remarks>
 [TestClass]
-public class Wmm2025OfficialTestValuesTests
+internal sealed class Wmm2025OfficialTestValuesTests
 {
     private static readonly WmmModel Model = WmmModel.LoadDefault();
 
@@ -59,6 +63,7 @@ public class Wmm2025OfficialTestValuesTests
             30.6,  -8.0,  89.2,   4.0, -83.7,  0.03, -0.11),
     ];
 
+    /// <inheritdoc/>
     [TestMethod]
     public void NceiOfficialTestValues_FieldComponents_Match()
     {
@@ -86,6 +91,7 @@ public class Wmm2025OfficialTestValuesTests
         }
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void NceiOfficialTestValues_SecularVariation_Match()
     {
@@ -104,3 +110,5 @@ public class Wmm2025OfficialTestValuesTests
         }
     }
 }
+
+#pragma warning restore CA1812

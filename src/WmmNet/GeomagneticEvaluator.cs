@@ -15,29 +15,34 @@ internal sealed class GeomagneticEvaluator
     private const int Stride = MaxDegree + 1; // 13
     private const double Dtr = Math.PI / 180.0; // deg → rad
 
-    private readonly double[,] _g;
-    private readonly double[,] _h;
-    private readonly double[,] _gDot;
-    private readonly double[,] _hDot;
-    private readonly double[,] _k; // k[m, n], NOAA geomag.c와 동일 인덱싱
+    private readonly double[][] _g;
+    private readonly double[][] _h;
+    private readonly double[][] _gDot;
+    private readonly double[][] _hDot;
+    private readonly double[][] _k; // k[m][n], NOAA geomag.c와 동일 인덱싱
 
-    public GeomagneticEvaluator(double[,] g, double[,] h, double[,] gDot, double[,] hDot)
+    public GeomagneticEvaluator(double[][] g, double[][] h, double[][] gDot, double[][] hDot)
     {
         _g = g;
         _h = h;
         _gDot = gDot;
         _hDot = hDot;
 
-        _k = new double[Stride, Stride];
+        _k = new double[Stride][];
+        for (int i = 0; i < Stride; i++)
+        {
+            _k[i] = new double[Stride];
+        }
+
         for (int n = 1; n <= MaxDegree; n++)
         {
             for (int m = 0; m <= n; m++)
             {
-                _k[m, n] = ((double)((n - 1) * (n - 1)) - (double)(m * m)) /
+                _k[m][n] = ((double)((n - 1) * (n - 1)) - (double)(m * m)) /
                            ((double)(2 * n - 1) * (double)(2 * n - 3));
             }
         }
-        _k[1, 1] = 0.0;
+        _k[1][1] = 0.0;
     }
 
     /// <summary>
@@ -120,15 +125,15 @@ internal sealed class GeomagneticEvaluator
                         p[(n - 2) + m * Stride] = 0.0;
                         dp[m * Stride + (n - 2)] = 0.0;
                     }
-                    p[n + m * Stride] = ct * p[(n - 1) + m * Stride] - _k[m, n] * p[(n - 2) + m * Stride];
+                    p[n + m * Stride] = ct * p[(n - 1) + m * Stride] - _k[m][n] * p[(n - 2) + m * Stride];
                     dp[m * Stride + n] = ct * dp[m * Stride + (n - 1)]
                                          - st * p[(n - 1) + m * Stride]
-                                         - _k[m, n] * dp[m * Stride + (n - 2)];
+                                         - _k[m][n] * dp[m * Stride + (n - 2)];
                 }
 
                 // 시간 보간이 적용된 계수 (또는 절변 계수)
-                double g = derivative ? _gDot[n, m] : _g[n, m] + dt * _gDot[n, m];
-                double h = derivative ? _hDot[n, m] : (m == 0 ? 0.0 : _h[n, m] + dt * _hDot[n, m]);
+                double g = derivative ? _gDot[n][m] : _g[n][m] + dt * _gDot[n][m];
+                double h = derivative ? _hDot[n][m] : (m == 0 ? 0.0 : _h[n][m] + dt * _hDot[n][m]);
 
                 double temp1, temp2;
                 if (m == 0)
@@ -156,7 +161,7 @@ internal sealed class GeomagneticEvaluator
                     }
                     else
                     {
-                        pp[n] = ct * pp[n - 1] - _k[1, n] * pp[n - 2];
+                        pp[n] = ct * pp[n - 1] - _k[1][n] * pp[n - 2];
                     }
                     double parp = ar * pp[n];
                     bpp += 1.0 * temp2 * parp;

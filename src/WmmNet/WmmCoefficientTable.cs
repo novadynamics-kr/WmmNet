@@ -22,16 +22,16 @@ public sealed class WmmCoefficientTable
     public string? ReleaseDate { get; }
 
     /// <summary>최대 차수(max degree).</summary>
-    public int MaxDegree => MaxDegreeCount;
+    public static int MaxDegree => MaxDegreeCount;
 
-    // 비정규화 계수, 인덱스 [n, m] (n: 차수, m: 차수). 0행/0열은 미사용.
-    internal readonly double[,] G;
-    internal readonly double[,] H;
-    internal readonly double[,] GDot;
-    internal readonly double[,] HDot;
+    // 비정규화 계수(가변 배열), 인덱스 [n][m] (n: 차수, m: 차수). 0행/0열은 미사용.
+    internal readonly double[][] G;
+    internal readonly double[][] H;
+    internal readonly double[][] GDot;
+    internal readonly double[][] HDot;
 
     private WmmCoefficientTable(double epoch, string modelName, string? releaseDate,
-        double[,] g, double[,] h, double[,] gDot, double[,] hDot)
+        double[][] g, double[][] h, double[][] gDot, double[][] hDot)
     {
         Epoch = epoch;
         ModelName = modelName;
@@ -78,11 +78,11 @@ public sealed class WmmCoefficientTable
         string? releaseDate = headerTokens.Length >= 3 ? headerTokens[2] : null;
         index++;
 
-        double[,] gRaw = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        double[,] hRaw = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        double[,] gDotRaw = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        double[,] hDotRaw = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        bool[,] seen = new bool[MaxDegreeCount + 1, MaxDegreeCount + 1];
+        double[][] gRaw = CreateJagged<double>(MaxDegreeCount + 1);
+        double[][] hRaw = CreateJagged<double>(MaxDegreeCount + 1);
+        double[][] gDotRaw = CreateJagged<double>(MaxDegreeCount + 1);
+        double[][] hDotRaw = CreateJagged<double>(MaxDegreeCount + 1);
+        bool[][] seen = CreateJagged<bool>(MaxDegreeCount + 1);
         int count = 0;
 
         while (index < lines.Length)
@@ -129,16 +129,16 @@ public sealed class WmmCoefficientTable
                 throw new FormatException($"계수 행 숫자 해석 실패(행 {index}): '{line}'");
             }
 
-            if (seen[n, m])
+            if (seen[n][m])
             {
                 throw new InvalidDataException($"중복 계수(행 {index}): n={n}, m={m}");
             }
 
-            seen[n, m] = true;
-            gRaw[n, m] = gv;
-            hRaw[n, m] = hv;
-            gDotRaw[n, m] = gdv;
-            hDotRaw[n, m] = hdv;
+            seen[n][m] = true;
+            gRaw[n][m] = gv;
+            hRaw[n][m] = hv;
+            gDotRaw[n][m] = gdv;
+            hDotRaw[n][m] = hdv;
             count++;
         }
 
@@ -150,10 +150,10 @@ public sealed class WmmCoefficientTable
         }
 
         // NOAA geomag.c S4 단계와 동일한 Schmidt 정규화 → 비정규화 변환
-        var g = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        var h = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        var gDot = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
-        var hDot = new double[MaxDegreeCount + 1, MaxDegreeCount + 1];
+        var g = CreateJagged<double>(MaxDegreeCount + 1);
+        var h = CreateJagged<double>(MaxDegreeCount + 1);
+        var gDot = CreateJagged<double>(MaxDegreeCount + 1);
+        var hDot = CreateJagged<double>(MaxDegreeCount + 1);
 
         double s0 = 1.0; // m=0 배율: (2n-1)!!/n!
         for (int n = 1; n <= MaxDegreeCount; n++)
@@ -168,19 +168,34 @@ public sealed class WmmCoefficientTable
                 s *= Math.Sqrt(flnmj);
                 j = 1;
 
-                g[n, m] = s * gRaw[n, m];
-                h[n, m] = s * hRaw[n, m];
-                gDot[n, m] = s * gDotRaw[n, m];
-                hDot[n, m] = s * hDotRaw[n, m];
+                g[n][m] = s * gRaw[n][m];
+                h[n][m] = s * hRaw[n][m];
+                gDot[n][m] = s * gDotRaw[n][m];
+                hDot[n][m] = s * hDotRaw[n][m];
             }
 
-            g[n, 0] = s0 * gRaw[n, 0];
-            h[n, 0] = 0.0;
-            gDot[n, 0] = s0 * gDotRaw[n, 0];
-            hDot[n, 0] = 0.0;
+            g[n][0] = s0 * gRaw[n][0];
+            h[n][0] = 0.0;
+            gDot[n][0] = s0 * gDotRaw[n][0];
+            hDot[n][0] = 0.0;
         }
 
         return new WmmCoefficientTable(epoch, modelName, releaseDate, g, h, gDot, hDot);
+    }
+
+    /// <summary>정사각 가변 배열(size×size)을 생성합니다.</summary>
+    /// <typeparam name="T">요소 형식.</typeparam>
+    /// <param name="size">외부·내부 차수 크기.</param>
+    /// <returns>초기화된 가변 배열.</returns>
+    private static T[][] CreateJagged<T>(int size) where T : new()
+    {
+        var outer = new T[size][];
+        for (int i = 0; i < size; i++)
+        {
+            outer[i] = new T[size];
+        }
+
+        return outer;
     }
 
     /// <summary>파일 경로에서 계수 테이블을 로드합니다.</summary>

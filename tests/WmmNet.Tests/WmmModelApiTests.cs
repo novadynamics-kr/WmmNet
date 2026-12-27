@@ -1,14 +1,19 @@
 namespace WmmNet.Tests;
 
+// CA1812 억제: MSTest는 리플렉션으로 테스트 클래스를 인스턴스화하므로
+// '인스턴스화되지 않은 내부 클래스' 경고는 정적 분석 오탐지이다.
+#pragma warning disable CA1812
+
 /// <summary>
 /// WmmModel 공개 API의 동작을 검증하는 테스트입니다.
 /// </summary>
 [TestClass]
-public class WmmModelApiTests
+internal sealed class WmmModelApiTests
 {
     private static string RepoRoot =>
         Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 
+    /// <inheritdoc/>
     [TestMethod]
     public void LoadDefault_ParsesEmbeddedWmm2025()
     {
@@ -17,9 +22,10 @@ public class WmmModelApiTests
         Assert.AreEqual(2025.0, model.Epoch, 1e-9);
         Assert.AreEqual("WMM-2025", model.ModelName);
         Assert.AreEqual("11/13/2024", model.ReleaseDate);
-        Assert.AreEqual(12, model.MaxDegree);
+        Assert.AreEqual(12, WmmModel.MaxDegree);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void LoadFromFile_MatchesEmbeddedResult()
     {
@@ -34,6 +40,7 @@ public class WmmModelApiTests
         Assert.AreEqual(a.Z, b.Z, 1e-9);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void LoadFromFile_InvalidContent_Throws()
     {
@@ -49,6 +56,7 @@ public class WmmModelApiTests
         }
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void ToDecimalYear_ConvertsUtcInstant()
     {
@@ -56,6 +64,7 @@ public class WmmModelApiTests
         Assert.AreEqual(2027.5, WmmModel.ToDecimalYear(new DateTimeOffset(2027, 7, 2, 12, 0, 0, TimeSpan.Zero)), 1e-9);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void Depth_IsSubtractedFromAltitude()
     {
@@ -68,6 +77,7 @@ public class WmmModelApiTests
         Assert.AreEqual(surface.Z, withDepth.Z, 1e-9);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void GeoidHeightParameter_IsAddedToAltitude()
     {
@@ -80,6 +90,7 @@ public class WmmModelApiTests
         Assert.AreEqual(plain.Z, withGeoid.Z, 1e-9);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void Longitude_IsNormalizedToMinus180Plus180()
     {
@@ -94,6 +105,7 @@ public class WmmModelApiTests
         Assert.AreEqual(a.D, b.D, 1e-9);
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void InvalidLatitude_Throws()
     {
@@ -102,6 +114,7 @@ public class WmmModelApiTests
         Assert.Throws<ArgumentOutOfRangeException>(() => model.Evaluate(-91.0, 0.0, 0.0, 2025.0));
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void YearOutsideModelValidity_Throws()
     {
@@ -110,6 +123,7 @@ public class WmmModelApiTests
         Assert.Throws<ArgumentOutOfRangeException>(() => model.Evaluate(0.0, 0.0, 0.0, 2024.0));
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void GridVariation_IsNanAwayFromPolarRegions()
     {
@@ -121,6 +135,7 @@ public class WmmModelApiTests
         Assert.AreEqual(polar.D, polar.GridVariation, 1e-9); // lon=0이므로 GV = D
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void Model_IsThreadSafe()
     {
@@ -140,6 +155,7 @@ public class WmmModelApiTests
         }
     }
 
+    /// <inheritdoc/>
     [TestMethod]
     public void GeocentricConverter_ReturnsEllipsoidRadiiAtPolesAndEquator()
     {
@@ -152,3 +168,5 @@ public class WmmModelApiTests
         Assert.AreEqual(90.0, northPole.GeocentricLatitudeDegrees, 1e-9);
     }
 }
+
+#pragma warning restore CA1812

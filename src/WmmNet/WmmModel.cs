@@ -51,8 +51,8 @@ public sealed class WmmModel
     /// <summary>계수 파일의 릴리스 일자(예: 11/13/2024).</summary>
     public string? ReleaseDate => _table.ReleaseDate;
 
-    /// <summary>최대 차수(12).</summary>
-    public int MaxDegree => _table.MaxDegree;
+    /// <summary>최대 차수(12). 계수 형식 상수이므로 static이다.</summary>
+    public static int MaxDegree => WmmCoefficientTable.MaxDegree;
 
     /// <summary>
     /// 지정된 위치·시점의 지구자기장을 계산합니다.
