@@ -30,7 +30,8 @@
 - 스레드 안전성 — 계수 테이블 불변(immutable)/읽기 전용 유지
 - Zero-allocation 지향 내부 버퍼 설계
 - NCEI NOAA WMM 공식 테스트 값 기반 계산 검증 — 아래 공식 문서의 테스트 위치·성분값을 기준으로 X/Y/Z 및 보조 성분 계산 결과 검증 수행
-  - 참고 문서: [WMM2025 test values (NCEI, 2025-02)](https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf)
+  - 참고 문서 : `./docs/04_reference/WMM2025testvalues.md`
+  - 참고 문서(원문): [WMM2025 test values (NCEI, 2025-02)](https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf)  
 
 ### 제외 (Non-Goals)
 
@@ -42,6 +43,7 @@
 ## 3. 참조 자산
 
 - 계수 파일: `./wmm/WMM.COF` (저장소 내 위치, 2025년판)
+- NCEI NOA WMM 공식 C 구현 : `./docs/04_reference/geomag.c`
 - 개발 환경 규칙: `./docs/03_rules/DEVELOPMENT_ENVIRONMENT.md` (Windows 11+, .NET 10+)
 - 코딩 규칙: `./docs/03_rules/CODING_CONVENTIONS.md` (표준 XML 문서 주석 준수)
 
