@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WmmNet/WmmNet.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WmmNet.Tests/WmmNet.Tests.csproj" />
+  </Folder>
+</Solution>
