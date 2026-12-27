@@ -3,6 +3,7 @@
 - 작성일: 2026-12-27
 - 대상 프레임워크: .NET 10 (x64 / AnyCPU)
 - 대상 모델: NOAA NCEI World Magnetic Model (WMM2025, 유효기간 2025.0–2030.0)
+- 라이선스: MIT (`LICENSE` 파일 참조)
 
 ## 1. 역할 및 목표 (Role & Objective)
 
@@ -42,4 +43,3 @@
 
 - 계수 파일: `./wmm/WMM.COF` (저장소 내 위치, 2025년판)
 - 개발 환경 규칙: `./docs/03_rules/DEVELOPMENT_ENVIRONMENT.md` (Windows 11+, .NET 10+)
-- 검증 기준: NCEI 공식 WMM2025 테스트 값 문서 — https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf
