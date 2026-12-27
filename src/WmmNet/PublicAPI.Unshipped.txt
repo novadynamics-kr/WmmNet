@@ -1,0 +1,74 @@
+#nullable enable
+WmmNet.GeocentricConverter
+static WmmNet.GeocentricConverter.Convert(double latitudeDegrees, double longitudeDegrees, double altitudeMeters) -> WmmNet.GeocentricPosition
+WmmNet.GeocentricPosition
+WmmNet.GeocentricPosition.GeocentricLatitudeDegrees.init -> void
+WmmNet.GeocentricPosition.GeocentricPosition() -> void
+WmmNet.GeocentricPosition.GeocentricPosition(double RadiusKm, double GeocentricLatitudeDegrees, double LongitudeDegrees) -> void
+WmmNet.GeocentricPosition.GeocentricLatitudeDegrees.get -> double
+WmmNet.GeocentricPosition.LongitudeDegrees.get -> double
+WmmNet.GeocentricPosition.LongitudeDegrees.init -> void
+WmmNet.GeocentricPosition.RadiusKm.get -> double
+WmmNet.GeocentricPosition.RadiusKm.init -> void
+WmmNet.GeomagneticFieldResult
+WmmNet.GeomagneticFieldResult.Field.get -> WmmNet.GeomagneticFieldValues
+WmmNet.GeomagneticFieldResult.Field.init -> void
+WmmNet.GeomagneticFieldResult.GeomagneticFieldResult() -> void
+WmmNet.GeomagneticFieldResult.GeomagneticFieldResult(WmmNet.GeomagneticFieldValues Field, WmmNet.SecularVariationValues SecularVariation) -> void
+WmmNet.GeomagneticFieldResult.SecularVariation.get -> WmmNet.SecularVariationValues
+WmmNet.GeomagneticFieldResult.SecularVariation.init -> void
+WmmNet.GeomagneticFieldValues
+WmmNet.GeomagneticFieldValues.D.get -> double
+WmmNet.GeomagneticFieldValues.D.init -> void
+WmmNet.GeomagneticFieldValues.F.get -> double
+WmmNet.GeomagneticFieldValues.F.init -> void
+WmmNet.GeomagneticFieldValues.GeomagneticFieldValues() -> void
+WmmNet.GeomagneticFieldValues.GeomagneticFieldValues(double X, double Y, double Z, double H, double F, double I, double D, double GridVariation) -> void
+WmmNet.GeomagneticFieldValues.GridVariation.get -> double
+WmmNet.GeomagneticFieldValues.GridVariation.init -> void
+WmmNet.GeomagneticFieldValues.H.get -> double
+WmmNet.GeomagneticFieldValues.H.init -> void
+WmmNet.GeomagneticFieldValues.I.get -> double
+WmmNet.GeomagneticFieldValues.I.init -> void
+WmmNet.GeomagneticFieldValues.X.get -> double
+WmmNet.GeomagneticFieldValues.X.init -> void
+WmmNet.GeomagneticFieldValues.Y.get -> double
+WmmNet.GeomagneticFieldValues.Y.init -> void
+WmmNet.GeomagneticFieldValues.Z.get -> double
+WmmNet.GeomagneticFieldValues.Z.init -> void
+WmmNet.SecularVariationValues
+WmmNet.SecularVariationValues.Ddot.get -> double
+WmmNet.SecularVariationValues.Ddot.init -> void
+WmmNet.SecularVariationValues.Fdot.get -> double
+WmmNet.SecularVariationValues.Fdot.init -> void
+WmmNet.SecularVariationValues.Hdot.get -> double
+WmmNet.SecularVariationValues.Hdot.init -> void
+WmmNet.SecularVariationValues.Idot.get -> double
+WmmNet.SecularVariationValues.Idot.init -> void
+WmmNet.SecularVariationValues.SecularVariationValues() -> void
+WmmNet.SecularVariationValues.SecularVariationValues(double Xdot, double Ydot, double Zdot, double Hdot, double Fdot, double Idot, double Ddot) -> void
+WmmNet.SecularVariationValues.Xdot.get -> double
+WmmNet.SecularVariationValues.Xdot.init -> void
+WmmNet.SecularVariationValues.Ydot.get -> double
+WmmNet.SecularVariationValues.Ydot.init -> void
+WmmNet.SecularVariationValues.Zdot.get -> double
+WmmNet.SecularVariationValues.Zdot.init -> void
+WmmNet.WmmCoefficientTable
+static WmmNet.WmmCoefficientTable.LoadFromFile(string! path) -> WmmNet.WmmCoefficientTable!
+static WmmNet.WmmCoefficientTable.MaxDegree.get -> int
+WmmNet.WmmCoefficientTable.ModelName.get -> string!
+static WmmNet.WmmCoefficientTable.Parse(string! text) -> WmmNet.WmmCoefficientTable!
+WmmNet.WmmCoefficientTable.Epoch.get -> double
+WmmNet.WmmCoefficientTable.ReleaseDate.get -> string?
+WmmNet.WmmModel
+WmmNet.WmmModel.Evaluate(double latitudeDegrees, double longitudeDegrees, double altitudeMeters, double decimalYear, double? geoidHeightMeters = null) -> WmmNet.GeomagneticFieldValues
+WmmNet.WmmModel.EvaluateWithDepth(double latitudeDegrees, double longitudeDegrees, double altitudeMeters, double depthMeters, double decimalYear, double? geoidHeightMeters = null) -> WmmNet.GeomagneticFieldValues
+WmmNet.WmmModel.EvaluateWithDepthAndSecularVariation(double latitudeDegrees, double longitudeDegrees, double altitudeMeters, double depthMeters, double decimalYear, double? geoidHeightMeters = null) -> WmmNet.GeomagneticFieldResult
+WmmNet.WmmModel.EvaluateWithSecularVariation(double latitudeDegrees, double longitudeDegrees, double altitudeMeters, double decimalYear, double? geoidHeightMeters = null) -> WmmNet.GeomagneticFieldResult
+WmmNet.WmmModel.Epoch.get -> double
+static WmmNet.WmmModel.LoadDefault() -> WmmNet.WmmModel!
+static WmmNet.WmmModel.LoadFromFile(string! path) -> WmmNet.WmmModel!
+static WmmNet.WmmModel.MaxDegree.get -> int
+WmmNet.WmmModel.ModelName.get -> string!
+WmmNet.WmmModel.ReleaseDate.get -> string?
+static WmmNet.WmmModel.ToDecimalYear(System.DateTimeOffset utc) -> double
