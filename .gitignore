@@ -1,0 +1,4 @@
+.token/
+bin/
+obj/
+*.user
